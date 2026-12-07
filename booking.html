@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book a Pickup | MY DUSTBIN</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f3f8f4;
+      color: #24382c;
+      padding: 30px 15px;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: auto;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #176b45;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .form-card {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px #0000000c;
+    }
+
+    h1 {
+      color: #176b45;
+      margin-bottom: 10px;
+    }
+
+    .intro {
+      color: #65756a;
+      margin-bottom: 25px;
+      line-height: 1.5;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d5e0d8;
+      border-radius: 8px;
+      font-size: 15px;
+      background: white;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid #a7d8ba;
+      border-color: #198754;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background: #198754;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #12683e;
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    #message {
+      margin-top: 15px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 480px) {
+      .form-card {
+        padding: 22px 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+
+    <section class="form-card">
+      <h1>Book a Garbage Pickup 🗑️</h1>
+      <p class="intro">
+        Enter your pickup details below. Please select a future date.
+      </p>
+
+      <form id="bookingForm">
+        <div class="form-group">
+          <label for="phone">Contact Number</label>
+          <input
+            type="tel"
+            id="phone"
+            name="phone"
+            pattern="[0-9]{10}"
+            maxlength="10"
+            inputmode="numeric"
+            placeholder="Enter 10-digit mobile number"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="address">Pickup Address</label>
+          <textarea
+            id="address"
+            name="address"
+            placeholder="House number, street, area, city"
+            required
+            maxlength="500"
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="wasteType">Type of Waste</label>
+          <select id="wasteType" name="wasteType" required>
+            <option value="">Select waste type</option>
+            <option value="Household Waste">Household Waste</option>
+            <option value="Plastic Waste">Plastic Waste</option>
+            <option value="E-Waste">E-Waste</option>
+            <option value="Garden Waste">Garden Waste</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="pickupDate">Preferred Pickup Date</label>
+          <input type="date" id="pickupDate" name="pickupDate" required>
+        </div>
+
+        <div class="form-group">
+          <label for="pickupTime">Preferred Pickup Time</label>
+          <select id="pickupTime" name="pickupTime" required>
+            <option value="">Select time</option>
+            <option value="08:00-10:00">8 AM – 10 AM</option>
+            <option value="10:00-12:00">10 AM – 12 PM</option>
+            <option value="12:00-14:00">12 PM – 2 PM</option>
+            <option value="14:00-16:00">2 PM – 4 PM</option>
+            <option value="16:00-18:00">4 PM – 6 PM</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="instructions">Additional Instructions (Optional)</label>
+          <textarea
+            id="instructions"
+            name="instructions"
+            placeholder="Any instructions for the pickup collector?"
+            maxlength="500"
+          ></textarea>
+        </div>
+
+        <button type="submit" id="submitBtn">Submit Booking</button>
+        <p id="message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <script type="module">
+    import { auth } from "./js/firebase.js";
+
+    import {
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const db = getFirestore();
+    const form = document.getElementById("bookingForm");
+    const message = document.getElementById("message");
+    const submitBtn = document.getElementById("submitBtn");
+    const dateInput = document.getElementById("pickupDate");
+
+    // Prevent selecting today's date or a date in the past.
+    // The Firestore Security Rules must also validate important data.
+    const today = new Date();
+    const localToday = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, "0"),
+      String(today.getDate()).padStart(2, "0")
+    ].join("-");
+
+    dateInput.min = localToday;
+
+    let currentUser = null;
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      currentUser = user;
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (!currentUser) {
+        message.textContent = "Please log in before making a booking.";
+        return;
+      }
+
+      if (!form.reportValidity()) return;
+
+      const pickupDate = dateInput.value;
+
+      if (pickupDate <= localToday) {
+        message.textContent = "Please select a future pickup date.";
+        return;
+      }
+
+      const booking = {
+        userId: currentUser.uid,
+        customerName: currentUser.displayName || "",
+        email: currentUser.email || "",
+        phone: document.getElementById("phone").value.trim(),
+        address: document.getElementById("address").value.trim(),
+        wasteType: document.getElementById("wasteType").value,
+        pickupDate,
+        pickupTime: document.getElementById("pickupTime").value,
+        instructions: document.getElementById("instructions").value.trim(),
+        status: "Pending",
+        createdAt: serverTimestamp()
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+      message.textContent = "";
+
+      try {
+        const docRef = await addDoc(
+          collection(db, "bookings"),
+          booking
+        );
+
+        message.textContent =
+          `Booking submitted successfully! Reference: ${docRef.id}`;
+
+        form.reset();
+        dateInput.min = localToday;
+
+      } catch (error) {
+        console.error("Booking error:", error);
+        message.textContent =
+          error.code === "permission-denied"
+            ? "Permission denied. Please check your Firestore Security Rules."
+            : "Booking could not be submitted. Please try again.";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Booking";
+      }
+    });
+  </script>
+</body>
+</html>

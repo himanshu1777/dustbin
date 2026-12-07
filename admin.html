@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | MY DUSTBIN</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f2f7f2;
+      color: #24352a;
+    }
+
+    header {
+      background: #176b3a;
+      color: white;
+      padding: 18px 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    header h2 {
+      font-size: 23px;
+    }
+
+    button, select, input {
+      padding: 10px 12px;
+      border: 1px solid #cbd8ce;
+      border-radius: 7px;
+      font-size: 14px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: #198754;
+      color: white;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .logout {
+      background: white;
+      color: #176b3a;
+      font-weight: bold;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
+
+    .heading {
+      margin-bottom: 22px;
+    }
+
+    .heading p {
+      color: #657568;
+      margin-top: 8px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      margin-bottom: 28px;
+    }
+
+    .stat, .booking {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px #0000000b;
+    }
+
+    .stat h3 {
+      font-size: 28px;
+      color: #198754;
+      margin-bottom: 7px;
+    }
+
+    .booking {
+      margin-bottom: 18px;
+      border-left: 5px solid #198754;
+    }
+
+    .booking h3 {
+      margin-bottom: 12px;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 15px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .details p {
+      line-height: 1.5;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    .controls select,
+    .controls input {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: #e7f5e9;
+      color: #176b3a;
+      font-size: 13px;
+    }
+
+    #message {
+      margin: 18px 0;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 500px) {
+      header h2 {
+        font-size: 19px;
+      }
+
+      main {
+        margin-top: 24px;
+        padding: 0 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h2>♻️ MY DUSTBIN — Admin</h2>
+    <button class="logout" id="logoutBtn">Logout</button>
+  </header>
+
+  <main>
+    <section class="heading">
+      <h1>Admin Dashboard</h1>
+      <p>Manage garbage pickup requests and assign collectors.</p>
+    </section>
+
+    <section class="stats">
+      <div class="stat">
+        <h3 id="totalCount">0</h3>
+        <p>Total Bookings</p>
+      </div>
+
+      <div class="stat">
+        <h3 id="pendingCount">0</h3>
+        <p>Pending Pickups</p>
+      </div>
+
+      <div class="stat">
+        <h3 id="completedCount">0</h3>
+        <p>Collected</p>
+      </div>
+    </section>
+
+    <h2>All Pickup Requests</h2>
+    <p id="message">Checking admin permissions...</p>
+    <section id="bookingsList"></section>
+  </main>
+
+  <script type="module">
+    import { auth } from "./js/firebase.js";
+
+    import {
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      doc,
+      updateDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const db = getFirestore();
+
+    const message = document.getElementById("message");
+    const bookingsList = document.getElementById("bookingsList");
+
+    let currentUser = null;
+    let bookings = [];
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.href = "login.html";
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      currentUser = user;
+      message.textContent = "Verifying admin access...";
+
+      try {
+        const token = await user.getIdTokenResult(true);
+
+        if (token.claims.admin !== true) {
+          message.textContent = "Access denied: This account is not an admin.";
+          setTimeout(() => {
+            window.location.href = "dashboard.html";
+          }, 2000);
+          return;
+        }
+
+        await loadBookings();
+      } catch (error) {
+        console.error(error);
+        message.textContent = "Could not verify admin access. Please log in again.";
+      }
+    });
+
+    async function loadBookings() {
+      message.textContent = "Loading bookings...";
+      bookingsList.replaceChildren();
+
+      try {
+        const snapshot = await getDocs(collection(db, "bookings"));
+
+        bookings = snapshot.docs.map((item) => ({
+          id: item.id,
+          ...item.data()
+        }));
+
+        document.getElementById("totalCount").textContent = bookings.length;
+
+        document.getElementById("pendingCount").textContent =
+          bookings.filter((b) => b.status === "Pending").length;
+
+        document.getElementById("completedCount").textContent =
+          bookings.filter((b) => b.status === "Collected").length;
+
+        if (bookings.length === 0) {
+          message.textContent = "No pickup requests found.";
+          return;
+        }
+
+        message.textContent = "";
+
+        bookings.sort((a, b) => {
+          const dateA = a.createdAt?.toMillis?.() ?? 0;
+          const dateB = b.createdAt?.toMillis?.() ?? 0;
+          return dateB - dateA;
+        });
+
+        bookings.forEach(renderBooking);
+      } catch (error) {
+        console.error(error);
+        message.textContent =
+          "Could not load bookings. Check your Firestore Rules and admin permissions.";
+      }
+    }
+
+    function renderBooking(booking) {
+      const card = document.createElement("article");
+      card.className = "booking";
+
+      const title = document.createElement("h3");
+      title.textContent = "Pickup Request";
+
+      const status = document.createElement("span");
+      status.className = "status";
+      status.textContent = booking.status || "Pending";
+
+      const details = document.createElement("div");
+      details.className = "details";
+
+      const fields = [
+        ["Customer", booking.customerName],
+        ["Email", booking.email],
+        ["Phone", booking.phone],
+        ["Address", booking.address],
+        ["Waste Type", booking.wasteType],
+        ["Pickup Date", booking.pickupDate],
+        ["Pickup Time", booking.pickupTime],
+        ["Instructions", booking.instructions || "None"],
+        ["Collector", booking.collectorName || "Not assigned"]
+      ];
+
+      fields.forEach(([label, value]) => {
+        const p = document.createElement("p");
+        const strong = document.createElement("strong");
+        strong.textContent = label + ": ";
+        p.append(strong, document.createTextNode(value || "Not provided"));
+        details.appendChild(p);
+      });
+
+      const controls = document.createElement("div");
+      controls.className = "controls";
+
+      const collectorInput = document.createElement("input");
+      collectorInput.type = "text";
+      collectorInput.placeholder = "Collector name";
+      collectorInput.value = booking.collectorName || "";
+      collectorInput.maxLength = 100;
+      collectorInput.setAttribute("aria-label", "Collector name");
+
+      const statusSelect = document.createElement("select");
+      statusSelect.setAttribute("aria-label", "Pickup status");
+
+      ["Pending", "Assigned", "Collected", "Cancelled"].forEach((value) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        statusSelect.appendChild(option);
+      });
+
+      statusSelect.value = booking.status || "Pending";
+
+      const saveButton = document.createElement("button");
+      saveButton.textContent = "Save Changes";
+
+      saveButton.addEventListener("click", async () => {
+        if (saveButton.disabled) return;
+
+        const collectorName = collectorInput.value.trim();
+        const statusValue = statusSelect.value;
+
+        if (statusValue === "Assigned" && !collectorName) {
+          alert("Please enter a collector name before assigning.");
+          return;
+        }
+
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving...";
+
+        try {
+          await updateDoc(doc(db, "bookings", booking.id), {
+            status: statusValue,
+            collectorName,
+            updatedAt: serverTimestamp()
+          });
+
+          message.textContent = "Booking updated successfully.";
+          await loadBookings();
+        } catch (error) {
+          console.error(error);
+          message.textContent =
+            "Update failed. Check admin permissions and Firestore Rules.";
+          saveButton.disabled = false;
+          saveButton.textContent = "Save Changes";
+        }
+      });
+
+      controls.append(collectorInput, statusSelect, saveButton);
+      card.append(title, status, details, controls);
+      bookingsList.appendChild(card);
+    }
+  </script>
+</body>
+</html>

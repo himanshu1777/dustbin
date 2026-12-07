@@ -1,0 +1,962 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | MY DUSTBIN</title>
+
+    <style>
+        /* ===== RESET ===== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --green: #15803d;
+            --dark-green: #14532d;
+            --light-green: #dcfce7;
+            --text: #173b2d;
+            --muted: #718078;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f3f8f4;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        /* ===== HEADER ===== */
+
+        .header {
+            width: 100%;
+            background: white;
+            border-bottom: 1px solid #e5eee7;
+            box-shadow: 0 3px 15px rgba(20, 83, 45, 0.04);
+        }
+
+        .navbar {
+            max-width: 1250px;
+            min-height: 78px;
+            margin: auto;
+            padding: 15px 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--dark-green);
+        }
+
+        .logo-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: var(--light-green);
+            font-size: 24px;
+        }
+
+        .logo span:last-child {
+            color: var(--green);
+        }
+
+        .home-link {
+            padding: 11px 19px;
+            border: 1px solid #d9e8dc;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.25s;
+        }
+
+        .home-link:hover {
+            background: var(--light-green);
+            border-color: #86c99c;
+        }
+
+        /* ===== MAIN LAYOUT ===== */
+
+        .main {
+            flex: 1;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 55px 25px;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 1050px;
+            min-height: 590px;
+            display: grid;
+            grid-template-columns: 0.95fr 1.05fr;
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 20px 70px rgba(20, 83, 45, 0.10);
+        }
+
+        /* ===== LEFT PANEL ===== */
+
+        .brand-panel {
+            position: relative;
+            overflow: hidden;
+            padding: 55px 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: white;
+            background:
+                radial-gradient(
+                    circle at 15% 90%,
+                    rgba(134, 239, 172, 0.22),
+                    transparent 35%
+                ),
+                linear-gradient(145deg, #166534, #14532d 65%, #052e16);
+        }
+
+        .brand-top {
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-label {
+            display: inline-block;
+            padding: 8px 13px;
+            border: 1px solid rgba(255, 255, 255, 0.23);
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .eco-art {
+            margin: 35px 0 25px;
+            min-height: 150px;
+            display: grid;
+            place-items: center;
+        }
+
+        .eco-circle {
+            width: 150px;
+            height: 150px;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.23);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.09);
+            box-shadow: 0 0 0 18px rgba(255, 255, 255, 0.035);
+            font-size: 78px;
+        }
+
+        .brand-panel h1 {
+            max-width: 390px;
+            margin-bottom: 18px;
+            font-size: clamp(30px, 3vw, 41px);
+            line-height: 1.17;
+            letter-spacing: -1.2px;
+        }
+
+        .brand-panel h1 span {
+            color: #86efac;
+        }
+
+        .brand-description {
+            max-width: 360px;
+            color: #d1fae5;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .brand-bottom {
+            margin-top: 38px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.18);
+            font-size: 12px;
+            color: #d1fae5;
+        }
+
+        /* ===== RIGHT PANEL ===== */
+
+        .form-panel {
+            padding: 50px 55px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .welcome-label {
+            margin-bottom: 9px;
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .form-heading {
+            font-size: 32px;
+            letter-spacing: -1px;
+            color: #173b2d;
+            margin-bottom: 9px;
+        }
+
+        .form-description {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        /* Tabs */
+
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            padding: 5px;
+            margin-bottom: 28px;
+            border-radius: 12px;
+            background: #f0f5f1;
+        }
+
+        .tab {
+            padding: 12px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: #718078;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .tab.active {
+            background: white;
+            color: var(--green);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+        }
+
+        /* Form Fields */
+
+        .form {
+            display: none;
+        }
+
+        .form.active {
+            display: block;
+            animation: appear 0.25s ease;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .field {
+            margin-bottom: 19px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            color: #294738;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            min-height: 49px;
+            padding: 13px 14px;
+            border: 1px solid #dce7de;
+            border-radius: 10px;
+            outline: none;
+            background: #fcfefc;
+            color: var(--text);
+            font-size: 14px;
+            transition: 0.25s;
+        }
+
+        .input-wrap input::placeholder {
+            color: #a1ada4;
+        }
+
+        .input-wrap input:focus {
+            border-color: #22a052;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(34, 160, 82, 0.09);
+        }
+
+        .form-options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 2px 0 23px;
+            font-size: 12px;
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            color: #65766a;
+        }
+
+        .remember input {
+            accent-color: var(--green);
+        }
+
+        .forgot-link {
+            color: var(--green);
+            font-weight: 700;
+        }
+
+        /* Submit Button */
+
+        .submit-btn {
+            width: 100%;
+            min-height: 50px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(110deg, #15803d, #16a34a);
+            color: white;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 7px 17px rgba(21, 128, 61, 0.18);
+            transition: 0.25s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 23px rgba(21, 128, 61, 0.25);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .form-message {
+            margin-top: 13px;
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .switch-text {
+            margin-top: 25px;
+            text-align: center;
+            color: #718078;
+            font-size: 13px;
+        }
+
+        .switch-btn {
+            border: none;
+            background: transparent;
+            color: var(--green);
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        /* ===== FOOTER ===== */
+
+        .footer {
+            background: #103e2b;
+            color: #e2f3e7;
+        }
+
+        .footer-inner {
+            max-width: 1250px;
+            margin: auto;
+            padding: 23px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .footer-brand {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .footer-brand span {
+            color: #86efac;
+        }
+
+        .footer p {
+            font-size: 12px;
+            color: #c1d9c9;
+        }
+
+        /* ===== RESPONSIVE ===== */
+
+        @media (max-width: 800px) {
+            .main {
+                padding: 35px 20px;
+            }
+
+            .auth-container {
+                max-width: 520px;
+                grid-template-columns: 1fr;
+            }
+
+            .brand-panel {
+                padding: 35px 30px;
+            }
+
+            .eco-art {
+                min-height: 110px;
+                margin: 22px 0;
+            }
+
+            .eco-circle {
+                width: 100px;
+                height: 100px;
+                font-size: 53px;
+                box-shadow: 0 0 0 12px rgba(255, 255, 255, 0.035);
+            }
+
+            .brand-panel h1 {
+                font-size: 30px;
+            }
+
+            .brand-bottom {
+                margin-top: 22px;
+            }
+
+            .form-panel {
+                padding: 38px 30px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                padding: 13px 18px;
+                min-height: 68px;
+            }
+
+            .logo {
+                font-size: 19px;
+                gap: 7px;
+            }
+
+            .logo-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 20px;
+            }
+
+            .home-link {
+                padding: 9px 12px;
+                font-size: 12px;
+            }
+
+            .main {
+                padding: 22px 12px;
+            }
+
+            .auth-container {
+                border-radius: 17px;
+            }
+
+            .brand-panel {
+                padding: 28px 23px;
+            }
+
+            .brand-panel h1 {
+                font-size: 27px;
+            }
+
+            .brand-description {
+                font-size: 13px;
+            }
+
+            .form-panel {
+                padding: 30px 22px;
+            }
+
+            .form-heading {
+                font-size: 28px;
+            }
+
+            .footer-inner {
+                padding: 20px;
+                justify-content: center;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <nav class="navbar">
+
+            <a href="index.html" class="logo">
+                <span class="logo-icon">🌿</span>
+                <span>MY <span>DUSTBIN</span></span>
+            </a>
+
+            <a href="index.html" class="home-link">
+                ← Back to Home
+            </a>
+
+        </nav>
+
+    </header>
+
+
+    <!-- MAIN AUTHENTICATION SECTION -->
+
+    <main class="main">
+
+        <div class="auth-container">
+
+            <!-- LEFT BRANDING PANEL -->
+
+            <section class="brand-panel">
+
+                <div class="brand-top">
+
+                    <span class="brand-label">
+                        SMART WASTE MANAGEMENT
+                    </span>
+
+                    <div class="eco-art">
+                        <div class="eco-circle">♻️</div>
+                    </div>
+
+                    <h1>
+                        Small Steps.<br>
+                        <span>Cleaner Future.</span>
+                    </h1>
+
+                    <p class="brand-description">
+                        Make garbage pickup simple, convenient
+                        and responsible. Join us in building a
+                        cleaner and greener tomorrow.
+                    </p>
+
+                </div>
+
+                <div class="brand-bottom">
+                    🌱 Together for a cleaner, healthier city.
+                </div>
+
+            </section>
+
+
+            <!-- RIGHT FORM PANEL -->
+
+            <section class="form-panel">
+
+                <p class="welcome-label">WELCOME TO MY DUSTBIN</p>
+
+                <h2 class="form-heading" id="heading">
+                    Welcome Back!
+                </h2>
+
+                <p class="form-description" id="description">
+                    Login to manage your garbage pickup requests.
+                </p>
+
+
+                <!-- LOGIN / SIGNUP TABS -->
+
+                <div class="tabs">
+
+                    <button
+                        type="button"
+                        class="tab active"
+                        id="loginTab">
+                        Login
+                    </button>
+
+                    <button
+                        type="button"
+                        class="tab"
+                        id="signupTab">
+                        Create Account
+                    </button>
+
+                </div>
+
+
+                <!-- LOGIN FORM -->
+
+                <form class="form active" id="loginForm">
+
+                    <div class="field">
+
+                        <label for="loginEmail">
+                            Email Address
+                        </label>
+
+                        <div class="input-wrap">
+                            <input
+                                type="email"
+                                id="loginEmail"
+                                placeholder="you@example.com"
+                                autocomplete="email"
+                                required>
+                        </div>
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label for="loginPassword">
+                            Password
+                        </label>
+
+                        <div class="input-wrap">
+                            <input
+                                type="password"
+                                id="loginPassword"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required>
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-options">
+
+                        <label class="remember">
+                            <input type="checkbox" id="rememberMe">
+                            Remember me
+                        </label>
+
+                        <a href="#" class="forgot-link" id="forgotPassword">
+                            Forgot password?
+                        </a>
+
+                    </div>
+
+
+                    <button type="submit" class="submit-btn">
+                        Login to Your Account →
+                    </button>
+
+                    <p class="form-message" id="loginMessage"
+                       role="status" aria-live="polite"></p>
+
+                    <p class="switch-text">
+                        New to MY DUSTBIN?
+
+                        <button type="button"
+                                class="switch-btn"
+                                id="goSignup">
+                            Create an account
+                        </button>
+                    </p>
+
+                </form>
+
+
+                <!-- SIGNUP FORM -->
+
+                <form class="form" id="signupForm">
+
+                    <div class="field">
+
+                        <label for="signupName">
+                            Full Name
+                        </label>
+
+                        <div class="input-wrap">
+                            <input
+                                type="text"
+                                id="signupName"
+                                placeholder="Enter your full name"
+                                autocomplete="name"
+                                required>
+                        </div>
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label for="signupEmail">
+                            Email Address
+                        </label>
+
+                        <div class="input-wrap">
+                            <input
+                                type="email"
+                                id="signupEmail"
+                                placeholder="you@example.com"
+                                autocomplete="email"
+                                required>
+                        </div>
+
+                    </div>
+
+
+                    <div class="field">
+
+                        <label for="signupPassword">
+                            Create Password
+                        </label>
+
+                        <div class="input-wrap">
+                            <input
+                                type="password"
+                                id="signupPassword"
+                                placeholder="At least 6 characters"
+                                minlength="6"
+                                autocomplete="new-password"
+                                required>
+                        </div>
+
+                    </div>
+
+
+                    <button type="submit" class="submit-btn">
+                        Create My Account →
+                    </button>
+
+                    <p class="form-message" id="signupMessage"
+                       role="status" aria-live="polite"></p>
+
+                    <p class="switch-text">
+                        Already have an account?
+
+                        <button type="button"
+                                class="switch-btn"
+                                id="goLogin">
+                            Login here
+                        </button>
+                    </p>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <div class="footer-inner">
+
+            <div class="footer-brand">
+                🌿 MY <span>DUSTBIN</span>
+            </div>
+
+            <p>
+                © 2026 MY DUSTBIN. A cleaner city, a better tomorrow.
+            </p>
+
+        </div>
+
+    </footer>
+
+
+    <!-- PAGE INTERACTIONS -->
+
+    <script>
+
+        const loginTab = document.getElementById("loginTab");
+        const signupTab = document.getElementById("signupTab");
+
+        const loginForm = document.getElementById("loginForm");
+        const signupForm = document.getElementById("signupForm");
+
+        const heading = document.getElementById("heading");
+        const description = document.getElementById("description");
+
+        function showLogin() {
+
+            loginForm.classList.add("active");
+            signupForm.classList.remove("active");
+
+            loginTab.classList.add("active");
+            signupTab.classList.remove("active");
+
+            heading.textContent = "Welcome Back!";
+
+            description.textContent =
+                "Login to manage your garbage pickup requests.";
+
+            document.getElementById("loginMessage").textContent = "";
+            document.getElementById("signupMessage").textContent = "";
+        }
+
+
+        function showSignup() {
+
+            signupForm.classList.add("active");
+            loginForm.classList.remove("active");
+
+            signupTab.classList.add("active");
+            loginTab.classList.remove("active");
+
+            heading.textContent = "Create Account";
+
+            description.textContent =
+                "Join us and make your city cleaner.";
+
+            document.getElementById("loginMessage").textContent = "";
+            document.getElementById("signupMessage").textContent = "";
+        }
+
+
+        loginTab.addEventListener("click", showLogin);
+        signupTab.addEventListener("click", showSignup);
+
+        document.getElementById("goSignup")
+            .addEventListener("click", showSignup);
+
+        document.getElementById("goLogin")
+            .addEventListener("click", showLogin);
+
+
+        
+
+    </script>
+
+
+<script type="module">
+  import { auth } from "./js/firebase.js";
+
+  import {
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    updateProfile
+  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+  const loginForm = document.getElementById("loginForm");
+  const signupForm = document.getElementById("signupForm");
+
+  const loginMessage = document.getElementById("loginMessage");
+  const signupMessage = document.getElementById("signupMessage");
+
+  // SIGNUP
+  signupForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const name = document.getElementById("signupName").value.trim();
+    const email = document.getElementById("signupEmail").value.trim();
+    const password = document.getElementById("signupPassword").value;
+
+    signupMessage.textContent = "Creating your account...";
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      await updateProfile(userCredential.user, {
+        displayName: name
+      });
+
+      signupMessage.textContent = "Account created successfully! You can now log in.";
+      signupForm.reset();
+
+    } catch (error) {
+      signupMessage.textContent = getFriendlyError(error.code);
+    }
+  });
+
+  // LOGIN
+  loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    loginMessage.textContent = "Logging in...";
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+
+      loginMessage.textContent = "Login successful! Opening your dashboard...";
+
+      setTimeout(() => {
+        window.location.href = "dashboard.html";
+      }, 800);
+
+    } catch (error) {
+      loginMessage.textContent = getFriendlyError(error.code);
+    }
+  });
+
+  // USER-FRIENDLY ERROR MESSAGES
+  function getFriendlyError(code) {
+    const errors = {
+      "auth/email-already-in-use": "This email is already registered. Please log in.",
+      "auth/invalid-email": "Please enter a valid email address.",
+      "auth/weak-password": "Password should be at least 6 characters.",
+      "auth/invalid-credential": "Incorrect email or password. Please try again.",
+      "auth/network-request-failed": "Network error. Check your internet connection."
+    };
+
+    return errors[code] || "Something went wrong. Please try again.";
+  }
+</script>
+
+</body>
+
+</html>
